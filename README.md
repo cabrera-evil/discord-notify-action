@@ -114,7 +114,6 @@ notify:
         description: 'A new commit has been pushed.'
         avatar_url: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png'
         username: 'GitHub'
-        color: '#24292e'
         status: 'success'
         environment: 'production'
         include_image: 'true'
@@ -131,14 +130,14 @@ notify:
 | Variable           | Description                                           | Default                                                                     |
 | ------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------- |
 | `webhook_url`      | Discord Webhook URL                                   | `''` (required)                                                             |
-| `title`            | Title of the notification                             | `🚀 Deployment Notification`                                                |
+| `title`            | Title of the notification                             | built from `status` and `environment`                                       |
 | `description`      | Description of the notification                       | `''` (required)                                                             |
 | `avatar_url`       | URL of the avatar image to use in the notification    | `https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png` |
 | `username`         | Username to use in the notification                   | `GitHub`                                                                    |
-| `color`            | Color of the notification                             | `#24292e`                                                                   |
+| `color`            | Color of the card edge in hex                         | follows `status`                                                            |
 | `status`           | Status of the notification                            | `''`                                                                        |
 | `environment`      | Environment of the notification                       | `''`                                                                        |
-| `url`              | Deployment URL linked from the environment field      | `''`                                                                        |
+| `url`              | Deployment URL, shown as a link                       | `''`                                                                        |
 | `include_image`    | Boolean value to include an image in the notification | `false`                                                                     |
 | `custom_image_url` | URL of a custom image to include in the notification  | `''`                                                                        |
 | `repo_name`        | Name of the repository                                | `''`                                                                        |

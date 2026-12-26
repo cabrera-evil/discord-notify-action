@@ -1,46 +1,55 @@
 import { Inputs } from '@/inputs';
 import { TField } from '@/types/discord';
 
-type FieldBuilder = (
-	inputs: Inputs
-) => Pick<TField, 'name' | 'value'> | Omit<TField, 'id'> | undefined;
+export type FieldContext = {
+	inputs: Inputs;
+	runUrl?: string;
+	/** Whether the title already says how the run went */
+	titleHasStatus: boolean;
+};
 
-function getAuthorUrl(author: string): string {
-	return author.endsWith('[bot]')
-		? `https://github.com/apps/${author.slice(0, -'[bot]'.length)}`
-		: `https://github.com/${author}`;
+type FieldBuilder = (
+	context: FieldContext
+) => Omit<TField, 'id' | 'inline'> | Omit<TField, 'id'> | undefined;
+
+function getRepositoryField({ inputs: { repoName, repoUrl } }: FieldContext) {
+	return repoName && repoUrl
+		? { name: 'Repository', value: `[${repoName}](${repoUrl})` }
+		: undefined;
+}
+
+function getCommitField({ inputs }: FieldContext) {
+	const { commitSha, repoUrl, commitMessage = '' } = inputs;
+	if (!commitSha || !repoUrl) return undefined;
+	const link = `[\`${commitSha.slice(0, 7)}\`](${repoUrl}/commit/${commitSha})`;
+	// Only the subject line, to keep the card short
+	const subject = commitMessage.split('\n')[0].trim();
+	return { name: 'Commit', value: `${link} ${subject}`.trim() };
+}
+
+function getLinksField({ inputs: { url }, runUrl }: FieldContext) {
+	const links = [
+		runUrl && `[View run](${runUrl})`,
+		url && `[View deployment](${url})`,
+	].filter(Boolean);
+	return links.length
+		? { name: 'Links', value: links.join(' · '), inline: false }
+		: undefined;
 }
 
 /** To add a field, add a builder. Their order is the order in the message. */
 const BUILDERS: FieldBuilder[] = [
-	({ repoName, repoUrl }) =>
-		repoName && repoUrl
-			? { name: '📂 Project', value: `[${repoName}](${repoUrl})` }
-			: undefined,
-	({ environment, url }) =>
-		environment
-			? {
-					name: '🌍 Environment',
-					value: url ? `[${environment}](${url})` : environment,
-				}
-			: undefined,
-	({ status }) => (status ? { name: '✅ Status', value: status } : undefined),
-	({ author }) =>
-		author
-			? { name: '👤 Author', value: `[${author}](${getAuthorUrl(author)})` }
-			: undefined,
-	({ commitSha, repoUrl, commitMessage }) =>
-		commitSha && repoUrl && commitMessage
-			? {
-					name: '🔗 Commit',
-					value: `[${commitSha}](${repoUrl}/commit/${commitSha}): ${commitMessage}`,
-					inline: false,
-				}
-			: undefined,
+	getRepositoryField,
+	({ inputs: { environment } }) =>
+		environment ? { name: 'Environment', value: environment } : undefined,
+	getCommitField,
+	({ inputs: { status }, titleHasStatus }) =>
+		status && !titleHasStatus ? { name: 'Status', value: status } : undefined,
+	getLinksField,
 ];
 
-export function buildFields(inputs: Inputs): TField[] {
-	return BUILDERS.map((build) => build(inputs))
+export function buildFields(context: FieldContext): TField[] {
+	return BUILDERS.map((build) => build(context))
 		.filter((field) => field !== undefined)
 		.map((field) => ({
 			id: Math.floor(Math.random() * 1000000000),

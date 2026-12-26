@@ -14,9 +14,9 @@ inputs:
     required: false
     default: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png'
   color:
-    description: 'Color for the edge of the card in hex'
+    description: 'Color for the edge of the card in hex (default: follows status)'
     required: false
-    default: '#24292e'
+    default: ''
   commit_message:
     description: 'Commit message'
     required: false

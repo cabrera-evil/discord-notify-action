@@ -1,6 +1,9 @@
-import { getGitHubPullRequestImageUrl } from '@/utils/pull-request';
+import {
+	getGitHubPullRequestImageUrl,
+	getWorkflowRunUrl,
+} from '@/utils/github';
 import * as github from '@actions/github';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@actions/github', () => ({ context: {} }));
 
@@ -20,5 +23,25 @@ describe('getGitHubPullRequestImageUrl', () => {
 	it('should return undefined when the event is not a pull request', () => {
 		Object.assign(github.context, { eventName: 'push' });
 		expect(getGitHubPullRequestImageUrl()).toBeUndefined();
+	});
+});
+
+describe('getWorkflowRunUrl', () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it('should link to the current run', () => {
+		vi.stubEnv('GITHUB_REPOSITORY', 'o/r');
+		Object.assign(github.context, {
+			serverUrl: 'https://github.com',
+			runId: 42,
+		});
+		expect(getWorkflowRunUrl()).toBe('https://github.com/o/r/actions/runs/42');
+	});
+
+	it('should return undefined outside of GitHub', () => {
+		vi.stubEnv('GITHUB_REPOSITORY', '');
+		expect(getWorkflowRunUrl()).toBeUndefined();
 	});
 });
