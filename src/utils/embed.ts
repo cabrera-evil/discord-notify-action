@@ -1,87 +1,59 @@
+import { Inputs } from '@/inputs';
 import { TEmbed } from '@/types/discord';
-import * as core from '@actions/core';
-import { getGitHubPullRequestImageUrl } from './pull-request';
+import { buildAuthor } from './author';
+import { buildFields } from './fields';
+import { LIMITS, truncate } from './limits';
+import { getStatusColor, getStatusTitle } from './status';
 
-export function createEmbed(): TEmbed {
+const FOOTER = 'GitHub Actions';
+
+export type EmbedLinks = { previewUrl?: string; runUrl?: string };
+
+export function createEmbed(
+	inputs: Inputs,
+	{ previewUrl, runUrl }: EmbedLinks = {}
+): TEmbed {
+	const statusTitle = getStatusTitle(inputs.status);
+	const title = truncate(
+		inputs.title ||
+			[statusTitle ?? 'Deployment Notification', inputs.environment]
+				.filter(Boolean)
+				.join(' · '),
+		LIMITS.title
+	);
+	const author = buildAuthor(inputs.author);
+	const fields = buildFields({
+		inputs,
+		runUrl,
+		titleHasStatus: !inputs.title && !!statusTitle,
+	}).map((field) => ({
+		...field,
+		value: truncate(field.value, LIMITS.value),
+	}));
+	const used = fields.reduce(
+		(sum, { name, value }) => sum + name.length + value.length,
+		title.length + FOOTER.length + (author?.name.length ?? 0)
+	);
+	const imageUrl = inputs.includeImage
+		? inputs.customImageUrl || previewUrl
+		: undefined;
+
 	return {
-		title: core.getInput('title') ?? '🚀 Deployment Notification',
-		description:
-			core.getInput('description') ??
-			'A new deployment has been successfully completed! All systems are operational.',
+		author,
+		title,
+		url: runUrl,
+		description: truncate(
+			// The default claims success, so it only fits a run of unknown status
+			inputs.description ||
+				(statusTitle
+					? ''
+					: 'A new deployment has been successfully completed! All systems are operational.'),
+			Math.min(LIMITS.description, LIMITS.total - used)
+		),
 		timestamp: new Date().toISOString(),
-		color: core.getInput('color')
-			? parseInt(core.getInput('color').replace('#', ''), 16)
-			: undefined,
-		footer: {
-			text: 'Deployment Service | Powered by Github',
-			icon_url: core.getInput('avatar_url'),
-		},
-		image: core.getBooleanInput('include_image')
-			? {
-					url:
-						core.getInput('custom_image_url') ??
-						getGitHubPullRequestImageUrl() ??
-						'',
-				}
-			: undefined,
-		thumbnail: {
-			url: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
-		},
-		fields: [
-			...(core.getInput('repo_name') && core.getInput('repo_url')
-				? [
-						{
-							id: Math.floor(Math.random() * 1000000000),
-							name: '📂 Project',
-							value: `[${core.getInput('repo_name')}](${core.getInput('repo_url')})`,
-							inline: true,
-						},
-					]
-				: []),
-			...(core.getInput('environment')
-				? [
-						{
-							id: Math.floor(Math.random() * 1000000000),
-							name: '🌍 Environment',
-							value: core.getInput('url')
-								? `[${core.getInput('environment')}](${core.getInput('url')})`
-								: core.getInput('environment'),
-							inline: true,
-						},
-					]
-				: []),
-			...(core.getInput('status')
-				? [
-						{
-							id: Math.floor(Math.random() * 1000000000),
-							name: '✅ Status',
-							value: core.getInput('status'),
-							inline: true,
-						},
-					]
-				: []),
-			...(core.getInput('author')
-				? [
-						{
-							id: Math.floor(Math.random() * 1000000000),
-							name: '👤 Author',
-							value: `[${core.getInput('author')}](https://github.com/${core.getInput('author')})`,
-							inline: true,
-						},
-					]
-				: []),
-			...(core.getInput('commit_sha') &&
-			core.getInput('repo_url') &&
-			core.getInput('commit_message')
-				? [
-						{
-							id: Math.floor(Math.random() * 1000000000),
-							name: '🔗 Commit',
-							value: `[${core.getInput('commit_sha')}](${core.getInput('repo_url')}/commit/${core.getInput('commit_sha')}): ${core.getInput('commit_message')}`,
-							inline: false,
-						},
-					]
-				: []),
-		],
+		color: inputs.color ?? getStatusColor(inputs.status),
+		footer: { text: FOOTER, icon_url: inputs.avatarUrl },
+		image: imageUrl ? { url: imageUrl } : undefined,
+		fields,
 	};
 }
