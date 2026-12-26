@@ -169,7 +169,7 @@ pnpm lint:check && pnpm check-types && pnpm build
 cp .env.example .env && docker compose up --build # sends a real message
 ```
 
-The inputs table, the status table and `docs/preview.svg` are generated. After changing `action.yml` or the message, run `pnpm docs:generate`; CI fails if they are out of date.
+The inputs table, the status table and `docs/preview.svg` are generated. The pre-commit hook regenerates them when `action.yml` or the code changes; `pnpm docs:generate` does it by hand. CI fails if they are out of date.
 
 ## License
 

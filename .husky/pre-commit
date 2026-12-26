@@ -21,6 +21,18 @@ if ! command -v snyk >/dev/null 2>&1; then
 	exit 1
 fi
 
+# Regenerate the README sections and preview when their sources change
+if ! git diff --cached --quiet -- action.yml src scripts; then
+	# Staging the result must not sweep in edits you left out of this commit
+	if ! git diff --quiet -- README.md docs; then
+		echo "Error: stage or stash your README.md and docs changes first." >&2
+		exit 1
+	fi
+	echo "Regenerating docs..."
+	pnpm docs:generate
+	git add README.md docs/preview.svg
+fi
+
 # Run linters on staged files
 echo "Running linters on staged files..."
 pnpm lint-staged
