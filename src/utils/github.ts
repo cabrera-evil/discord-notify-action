@@ -8,3 +8,12 @@ export function getGitHubPullRequestImageUrl(): string | undefined {
 	}
 	return undefined;
 }
+
+export function getWorkflowRunUrl(): string | undefined {
+	// Read the variable: `context.repo` throws outside of GitHub
+	const repository = process.env.GITHUB_REPOSITORY;
+	const { serverUrl, runId } = github.context;
+	return repository && runId
+		? `${serverUrl}/${repository}/actions/runs/${runId}`
+		: undefined;
+}

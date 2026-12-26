@@ -8,6 +8,7 @@ export type TEmbed = {
 	title: string;
 	description: string;
 	timestamp?: string;
+	author?: TAuthor;
 	color?: number;
 	url?: string;
 	footer?: TFooter;
@@ -18,7 +19,7 @@ export type TEmbed = {
 
 export type TFooter = {
 	text: string;
-	icon_url: string;
+	icon_url?: string;
 };
 
 export type TImage = {
@@ -34,4 +35,10 @@ export type TField = {
 	name: string;
 	value: string;
 	inline: boolean;
+};
+
+export type TAuthor = {
+	name: string;
+	url?: string;
+	icon_url?: string;
 };

@@ -1,68 +1,64 @@
 import { main } from '@/index';
-import { DiscordService } from '@/services/discord';
-import { createEmbed } from '@/utils/embed';
 import * as core from '@actions/core';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/services/discord');
-vi.mock('@/utils/embed');
 vi.mock('@actions/core');
+// Importing the entry point runs it once, so keep it off the network
+vi.mock('@/services/discord');
 
-const mockNotify = vi.fn();
-DiscordService.getInstance = vi.fn().mockReturnValue({
-	notify: mockNotify,
-});
+const notify = vi.fn();
+const run = () => main(() => ({ notify }));
+
+function setInputs(inputs: Record<string, string>) {
+	vi.mocked(core.getInput).mockImplementation((name) => inputs[name] ?? '');
+}
 
 describe('main', () => {
 	beforeEach(() => {
-		vi.clearAllMocks();
-		(core.getInput as Mock).mockImplementation(
-			(input: keyof { username: string; avatar_url: string }) => {
-				const inputs: { username: string; avatar_url: string } = {
-					username: 'test-username',
-					avatar_url: 'test-avatar-url',
-				};
-				return inputs[input];
-			}
-		);
-		(createEmbed as Mock).mockReturnValue({ title: 'Test Embed' });
+		vi.resetAllMocks();
 	});
 
 	it('should send a notification with the correct payload', async () => {
-		await main();
-		expect(DiscordService.getInstance).toHaveBeenCalledTimes(1);
-		expect(createEmbed).toHaveBeenCalledTimes(1);
-		expect(mockNotify).toHaveBeenCalledWith(
-			expect.objectContaining({
-				embeds: [{ title: 'Test Embed' }],
-				username: 'test-username',
-				avatar_url: 'test-avatar-url',
-			})
-		);
+		setInputs({
+			title: 'Test',
+			username: 'test-username',
+			avatar_url: 'test-avatar-url',
+		});
+		await run();
+		expect(notify).toHaveBeenCalledWith({
+			embeds: [expect.objectContaining({ title: 'Test' })],
+			username: 'test-username',
+			avatar_url: 'test-avatar-url',
+		});
 	});
 
-	it('should omit nil values from the payload', async () => {
-		(core.getInput as Mock).mockImplementation(
-			(input: keyof { username: string | null; avatar_url: string }) => {
-				const inputs: { username: string | null; avatar_url: string } = {
-					username: null,
-					avatar_url: 'test-avatar-url',
-				};
-				return inputs[input];
-			}
-		);
-		await main();
-		expect(mockNotify).toHaveBeenCalledWith(
-			expect.not.objectContaining({ username: null })
-		);
+	it('should leave an empty username and avatar unset', async () => {
+		setInputs({});
+		await run();
+		const payload = JSON.parse(JSON.stringify(notify.mock.calls[0][0]));
+		expect(Object.keys(payload)).toEqual(['embeds']);
 	});
 
 	it('should call core.setFailed when an error is thrown', async () => {
-		const errorMessage = 'Test Error';
-		mockNotify.mockRejectedValueOnce(new Error(errorMessage));
-		await main();
+		setInputs({});
+		notify.mockRejectedValueOnce(new Error('Test Error'));
+		await run();
 		expect(core.setFailed).toHaveBeenCalledWith(
-			`Failed to send Discord notification: ${errorMessage}`
+			'Failed to send Discord notification: Test Error'
+		);
+	});
+
+	it("should report Discord's reason when the request is rejected", async () => {
+		setInputs({});
+		notify.mockRejectedValueOnce(
+			Object.assign(new Error('Request failed with status code 400'), {
+				isAxiosError: true,
+				response: { data: { message: 'Invalid Form Body' } },
+			})
+		);
+		await run();
+		expect(core.setFailed).toHaveBeenCalledWith(
+			'Failed to send Discord notification: Request failed with status code 400 {"message":"Invalid Form Body"}'
 		);
 	});
 });
