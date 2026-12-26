@@ -18,7 +18,7 @@ export type TEmbed = {
 
 export type TFooter = {
 	text: string;
-	icon_url: string;
+	icon_url?: string;
 };
 
 export type TImage = {

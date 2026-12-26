@@ -35,7 +35,25 @@ WARNING:
 ## docker exec usage (standalone)
 
 ```bash
-docker run --name discord-notify-action --restart no -e INPUT_WEBHOOK_URL=${INPUT_WEBHOOK_URL} -e INPUT_TITLE=${INPUT_TITLE} -e INPUT_DESCRIPTION=${INPUT_DESCRIPTION} -e INPUT_AVATAR_URL=${INPUT_AVATAR_URL} -e INPUT_USERNAME=${INPUT_USERNAME} -e INPUT_URL=${INPUT_URL} -e INPUT_COLOR=${INPUT_COLOR} -e INPUT_STATUS=${INPUT_STATUS} -e INPUT_ENVIRONMENT=${INPUT_ENVIRONMENT} -e INPUT_INCLUDE_IMAGE=${INPUT_INCLUDE_IMAGE} -e INPUT_CUSTOM_IMAGE_URL=${INPUT_CUSTOM_IMAGE_URL} -e INPUT_REPO_NAME=${INPUT_REPO_NAME} -e INPUT_REPO_URL=${INPUT_REPO_URL} -e INPUT_COMMIT_MESSAGE=${INPUT_COMMIT_MESSAGE} -e INPUT_COMMIT_SHA=${INPUT_COMMIT_SHA} -e INPUT_AUTHOR=${INPUT_AUTHOR} cabreraevil/discord-notify-action $INPUT_WEBHOOK_URL,$INPUT_TITLE,$INPUT_DESCRIPTION,$INPUT_AVATAR_URL,$INPUT_USERNAME,$INPUT_URL,$INPUT_COLOR,$INPUT_STATUS,$INPUT_ENVIRONMENT,$INPUT_INCLUDE_IMAGE,$INPUT_CUSTOM_IMAGE_URL,$INPUT_REPO_NAME,$INPUT_REPO_URL,$INPUT_COMMIT_SHA,$INPUT_AUTHOR
+# Passes each exported variable through as is, spaces and newlines included
+docker run --rm \
+  -e INPUT_WEBHOOK_URL \
+  -e INPUT_TITLE \
+  -e INPUT_DESCRIPTION \
+  -e INPUT_AVATAR_URL \
+  -e INPUT_USERNAME \
+  -e INPUT_URL \
+  -e INPUT_COLOR \
+  -e INPUT_STATUS \
+  -e INPUT_ENVIRONMENT \
+  -e INPUT_INCLUDE_IMAGE \
+  -e INPUT_CUSTOM_IMAGE_URL \
+  -e INPUT_REPO_NAME \
+  -e INPUT_REPO_URL \
+  -e INPUT_COMMIT_MESSAGE \
+  -e INPUT_COMMIT_SHA \
+  -e INPUT_AUTHOR \
+  cabreraevil/discord-notify-action
 ```
 
 ## docker-compose usage
@@ -89,7 +107,7 @@ notify:
   runs-on: ubuntu-latest
   steps:
     - name: Discord notification
-      uses: cabrera-evil/discord-notify-action@v1.0.1
+      uses: cabrera-evil/discord-notify-action@v1.0.4
       with:
         webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
         title: 'GitHub Action'
@@ -113,13 +131,14 @@ notify:
 | Variable           | Description                                           | Default                                                                     |
 | ------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------- |
 | `webhook_url`      | Discord Webhook URL                                   | `''` (required)                                                             |
-| `title`            | Title of the notification                             | `''`                                                                        |
+| `title`            | Title of the notification                             | `🚀 Deployment Notification`                                                |
 | `description`      | Description of the notification                       | `''` (required)                                                             |
 | `avatar_url`       | URL of the avatar image to use in the notification    | `https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png` |
 | `username`         | Username to use in the notification                   | `GitHub`                                                                    |
 | `color`            | Color of the notification                             | `#24292e`                                                                   |
 | `status`           | Status of the notification                            | `''`                                                                        |
 | `environment`      | Environment of the notification                       | `''`                                                                        |
+| `url`              | Deployment URL linked from the environment field      | `''`                                                                        |
 | `include_image`    | Boolean value to include an image in the notification | `false`                                                                     |
 | `custom_image_url` | URL of a custom image to include in the notification  | `''`                                                                        |
 | `repo_name`        | Name of the repository                                | `''`                                                                        |

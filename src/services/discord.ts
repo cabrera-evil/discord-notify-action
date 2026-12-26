@@ -9,8 +9,9 @@ export class DiscordService {
 	constructor() {
 		this.axiosInstance = axios.create({
 			baseURL: core.getInput('webhook_url', { required: true }),
+			timeout: 10_000,
 			headers: {
-				'X-GitHub-Event': core.getInput('event_name') ?? 'default_event',
+				'X-GitHub-Event': core.getInput('event_name') || 'default_event',
 			},
 		});
 		DiscordService.instance = this;

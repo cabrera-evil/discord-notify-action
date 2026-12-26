@@ -71,7 +71,8 @@ inputs:
     default: ''
 runs:
   using: 'docker'
-  image: 'docker://cabreraevil/discord-notify-action:1.1.8'
+  # Built from source, so every ref runs its own code
+  image: 'Dockerfile'
   args:
     - ${{inputs.author}}
     - ${{inputs.avatar_url}}

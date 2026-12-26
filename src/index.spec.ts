@@ -65,4 +65,25 @@ describe('main', () => {
 			`Failed to send Discord notification: ${errorMessage}`
 		);
 	});
+
+	it("should report Discord's reason when the request is rejected", async () => {
+		mockNotify.mockRejectedValueOnce(
+			Object.assign(new Error('Request failed with status code 400'), {
+				isAxiosError: true,
+				response: { data: { message: 'Invalid Form Body' } },
+			})
+		);
+		await main();
+		expect(core.setFailed).toHaveBeenCalledWith(
+			'Failed to send Discord notification: Request failed with status code 400 {"message":"Invalid Form Body"}'
+		);
+	});
+
+	it('should omit an empty username and avatar', async () => {
+		vi.mocked(core.getInput).mockReturnValue('');
+		await main();
+		expect(mockNotify).toHaveBeenCalledWith({
+			embeds: [{ title: 'Test Embed' }],
+		});
+	});
 });

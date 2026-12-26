@@ -1,30 +1,39 @@
 import { createEmbed } from '@/utils/embed';
 import * as core from '@actions/core';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ESM namespaces cannot be spied on, so automock the module
 vi.mock('@actions/core');
+vi.mock('@/utils/pull-request', () => ({
+	getGitHubPullRequestImageUrl: () => 'https://test.com/pr.png',
+}));
+
+function setInputs(inputs: Record<string, string>) {
+	vi.mocked(core.getInput).mockImplementation((name) => inputs[name] ?? '');
+	vi.mocked(core.getBooleanInput).mockImplementation(
+		(name) => inputs[name] === 'true'
+	);
+}
 
 describe('createEmbed', () => {
-	it('should create embed with all fields populated when inputs are provided', () => {
-		vi.mocked(core.getInput).mockImplementation((name: string) => {
-			const inputs: { [key: string]: string } = {
-				title: 'Test Deploy',
-				description: 'Test description',
-				color: '#FF0000',
-				avatar_url: 'https://test.com/avatar.png',
-				repo_name: 'test-repo',
-				repo_url: 'https://github.com/org/test-repo',
-				environment: 'production',
-				status: 'success',
-				author: 'testuser',
-				commit_sha: 'abc123',
-				commit_message: 'chore(deps): bump dependencies',
-			};
-			return inputs[name as keyof typeof inputs] || '';
-		});
+	beforeEach(() => {
+		vi.resetAllMocks();
+	});
 
-		vi.mocked(core.getBooleanInput).mockReturnValue(false);
+	it('should create embed with all fields populated when inputs are provided', () => {
+		setInputs({
+			title: 'Test Deploy',
+			description: 'Test description',
+			color: '#FF0000',
+			avatar_url: 'https://test.com/avatar.png',
+			repo_name: 'test-repo',
+			repo_url: 'https://github.com/org/test-repo',
+			environment: 'production',
+			status: 'success',
+			author: 'testuser',
+			commit_sha: 'abc123',
+			commit_message: 'chore(deps): bump dependencies',
+		});
 		const result = createEmbed();
 		expect(result.title).toBe('Test Deploy');
 		expect(result.description).toBe('Test description');
@@ -37,16 +46,67 @@ describe('createEmbed', () => {
 	});
 
 	it('should use default values when inputs are missing', () => {
-		vi.mocked(core.getInput).mockReturnValue('');
-		vi.mocked(core.getBooleanInput).mockReturnValue(false);
+		setInputs({});
 		const result = createEmbed();
-		expect(result.title).toBe('');
-		expect(result.description).toBe('');
+		expect(result.title).toBe('🚀 Deployment Notification');
+		expect(result.description).toContain('successfully completed');
 		expect(result.color).toBeUndefined();
 		expect(result.image).toBeUndefined();
+		expect(result.footer?.icon_url).toBeUndefined();
 		expect(result.fields).toHaveLength(0);
-		expect(result.thumbnail?.url).toBe(
-			'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png'
+		expect(core.warning).not.toHaveBeenCalled();
+	});
+
+	it("should keep the embed within Discord's limits", () => {
+		const long = 'x'.repeat(7000);
+		setInputs({
+			title: long,
+			description: long,
+			status: long,
+			environment: long,
+			repo_name: 'r',
+			repo_url: 'https://github.com/o/r',
+			commit_sha: 'abc123',
+			commit_message: long,
+		});
+		const { title, description, footer, fields = [] } = createEmbed();
+		expect(title).toHaveLength(256);
+		fields.forEach((f) => expect(f.value.length).toBeLessThanOrEqual(1024));
+		const total = [
+			title,
+			description,
+			footer?.text ?? '',
+			...fields.flatMap((f) => [f.name, f.value]),
+		].reduce((sum, text) => sum + text.length, 0);
+		expect(total).toBeLessThanOrEqual(6000);
+	});
+
+	it.each([
+		['true', '', 'https://test.com/pr.png'],
+		['true', 'https://test.com/custom.png', 'https://test.com/custom.png'],
+		['false', 'https://test.com/custom.png', undefined],
+		['', '', undefined],
+	])(
+		'should pick the image for include_image=%j custom=%j',
+		(include_image, custom_image_url, expected) => {
+			setInputs({ include_image, custom_image_url });
+			expect(createEmbed().image?.url).toBe(expected);
+		}
+	);
+
+	it.each(['red', '#fff', '#12345g'])(
+		'should warn about and omit the invalid color %s',
+		(color) => {
+			setInputs({ color });
+			expect(createEmbed().color).toBeUndefined();
+			expect(core.warning).toHaveBeenCalled();
+		}
+	);
+
+	it('should link bot authors to their app page', () => {
+		setInputs({ author: 'dependabot[bot]' });
+		expect(createEmbed().fields?.[0].value).toBe(
+			'[dependabot[bot]](https://github.com/apps/dependabot)'
 		);
 	});
 });
