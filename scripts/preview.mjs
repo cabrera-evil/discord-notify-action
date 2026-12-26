@@ -1,4 +1,4 @@
-// Draws docs/preview.svg from the embeds the action really builds: `pnpm preview`
+// Draws docs/preview.svg from the embeds the action really builds: `pnpm docs:generate`
 import { writeFileSync } from 'node:fs';
 import { createEmbed } from '../dist/utils/embed.js';
 

@@ -1,15 +1,39 @@
+<div align="center">
+
 # Discord Notify Action
 
-Send a deployment or workflow notification to a Discord channel through a webhook. It runs as a Docker action or as a standalone container.
+Deployment and workflow notifications in Discord, sent through a webhook.
 
-![Illustration of a successful and a failed deployment notification in Discord](docs/preview.svg)
+[![Release](https://img.shields.io/github/v/release/cabrera-evil/discord-notify-action)](https://github.com/cabrera-evil/discord-notify-action/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/cabrera-evil/discord-notify-action/semantic-release.yaml?branch=master)](https://github.com/cabrera-evil/discord-notify-action/actions)
+[![Docker pulls](https://img.shields.io/docker/pulls/cabreraevil/discord-notify-action)](https://hub.docker.com/r/cabreraevil/discord-notify-action)
+[![License](https://img.shields.io/github/license/cabrera-evil/discord-notify-action)](LICENSE)
 
-<sub>Illustration of the message layout, not a screenshot.</sub>
+<img src="docs/preview.svg" alt="A successful and a failed deployment notification in Discord" width="640">
 
-- The title and bar color follow the job status
+<sub>Illustration generated from the action's own message builder.</sub>
+
+</div>
+
+## Contents
+
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Inputs](#inputs)
+- [Status](#status)
+- [Examples](#examples)
+- [Run with Docker](#run-with-docker)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Features
+
+- Title and bar color that follow the job status
 - Links to the workflow run and to your deployment
-- Author avatar, short commit SHA and commit subject
-- Long values are cut to Discord's limits
+- Author with avatar, short commit SHA and commit subject
+- Long values cut to Discord's limits, so large commit messages are not rejected
+- Errors that include Discord's own explanation
 
 ## Quick start
 
@@ -38,30 +62,72 @@ The action is built from its `Dockerfile` when your workflow runs, so it needs a
 
 ## Inputs
 
-| Input              | Description                                                    | Default                  |
-| ------------------ | -------------------------------------------------------------- | ------------------------ |
-| `webhook_url`      | Discord webhook URL (**required**)                             |                          |
-| `description`      | Text of the message (**required** by the action)               |                          |
-| `status`           | `success`, `failure` or `cancelled`; pass `${{ job.status }}`  |                          |
-| `environment`      | Environment name, shown in the title and as a field            |                          |
-| `title`            | Title of the message                                           | from status and environment |
-| `color`            | Bar color as a six-digit hex value                             | from status              |
-| `url`              | Deployment URL, shown as a link                                |                          |
-| `author`           | GitHub login, shown with its avatar                            |                          |
-| `repo_name`        | Repository name (needs `repo_url`)                             |                          |
-| `repo_url`         | Repository URL                                                 |                          |
-| `commit_sha`       | Commit SHA (needs `repo_url`)                                  |                          |
-| `commit_message`   | Commit message; only the first line is shown                   |                          |
-| `include_image`    | `true` to attach an image                                      | `false`                  |
-| `custom_image_url` | Image to attach; on pull requests the default is their preview |                          |
-| `username`         | Name the message is posted as                                  | `GitHub`                 |
-| `avatar_url`       | Avatar the message is posted with                              | GitHub mark              |
+<!-- inputs:start -->
 
-| `status`    | Title                  | Bar color |
-| ----------- | ---------------------- | --------- |
-| `success`   | `Deployment succeeded` | Green     |
-| `failure`   | `Deployment failed`    | Red       |
-| `cancelled` | `Deployment cancelled` | Grey      |
+| Input | Description | Required | Default |
+| --- | --- | --- | --- |
+| `description` | Text of the message | Yes |  |
+| `webhook_url` | Discord webhook URL | Yes |  |
+| `author` | GitHub login, shown with its avatar | No |  |
+| `avatar_url` | Avatar the message is posted with | No | `https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png` |
+| `color` | Bar color as a six-digit hex value; follows `status` when empty | No |  |
+| `commit_message` | Commit message; only the first line is shown | No |  |
+| `commit_sha` | Commit SHA; needs `repo_url` | No |  |
+| `custom_image_url` | Image to attach when `include_image` is true; pull requests default to their preview | No |  |
+| `environment` | Environment name, shown in the title and as a field | No |  |
+| `include_image` | Set to `true` to attach an image | No | `false` |
+| `repo_name` | Repository name; needs `repo_url` | No |  |
+| `repo_url` | Repository URL | No |  |
+| `status` | `success`, `failure` or `cancelled`; pass the job status | No |  |
+| `title` | Title; built from `status` and `environment` when empty | No |  |
+| `username` | Name the message is posted as | No | `GitHub` |
+| `url` | Deployment URL, shown as a link | No |  |
+
+<!-- inputs:end -->
+
+## Status
+
+<!-- status:start -->
+
+| `status` | Title | Bar color |
+| --- | --- | --- |
+| `success` | Deployment succeeded | `#17c964` |
+| `failure` | Deployment failed | `#f31260` |
+| `cancelled` | Deployment cancelled | `#808080` |
+
+<!-- status:end -->
+
+Any other value keeps a neutral color and is shown in a `Status` field.
+
+## Examples
+
+Attach the pull request preview image:
+
+```yaml
+- name: Notify Discord
+  uses: cabrera-evil/discord-notify-action@v1.1.0
+  with:
+    webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
+    title: 'Pull request ready for review'
+    description: ${{ github.event.pull_request.title }}
+    include_image: 'true'
+```
+
+Report a deployment that runs in an earlier job:
+
+```yaml
+notify:
+  needs: deploy
+  if: always()
+  runs-on: ubuntu-latest
+  steps:
+    - uses: cabrera-evil/discord-notify-action@v1.1.0
+      with:
+        webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
+        description: 'Deployment of ${{ github.ref_name }}.'
+        status: ${{ needs.deploy.result }}
+        environment: production
+```
 
 ## Run with Docker
 
@@ -81,9 +147,20 @@ docker run --rm \
 
 Images are published to [Docker Hub](https://hub.docker.com/r/cabreraevil/discord-notify-action) for `linux/amd64` and `linux/arm64`. A Compose example is in [`docker-compose.yml`](docker-compose.yml).
 
-## Development
+## Troubleshooting
 
-Requires Node 26 and pnpm.
+| Symptom | Cause and fix |
+| --- | --- |
+| `Input required and not supplied: webhook_url` | The secret is missing. Secrets are not passed to pull requests from forks. |
+| `Request failed with status code 401` or `404` | The webhook URL is wrong or was deleted. Create a new one. |
+| `Request failed with status code 400` | Discord rejected the message. The log shows its reason. |
+| No notification when a job fails | Add `if: always()` to the step. |
+
+## Contributing
+
+Issues and pull requests are welcome in [GitHub Issues](https://github.com/cabrera-evil/discord-notify-action/issues). Open pull requests against `develop` and use [Conventional Commits](https://www.conventionalcommits.org), which drive the releases.
+
+Development requires Node 26 and pnpm:
 
 ```bash
 pnpm install
@@ -92,11 +169,7 @@ pnpm lint:check && pnpm check-types && pnpm build
 cp .env.example .env && docker compose up --build # sends a real message
 ```
 
-After changing the message layout, run `pnpm preview` to redraw `docs/preview.svg`.
-
-## Support
-
-Report problems in [GitHub Issues](https://github.com/cabrera-evil/discord-notify-action/issues).
+The inputs table, the status table and `docs/preview.svg` are generated. After changing `action.yml` or the message, run `pnpm docs:generate`; CI fails if they are out of date.
 
 ## License
 

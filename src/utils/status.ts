@@ -1,5 +1,5 @@
 /** GitHub's `job.status` values. Anything else gets the neutral color. */
-const STATUSES: Record<string, { verb: string; color: number }> = {
+export const STATUSES: Record<string, { verb: string; color: number }> = {
 	success: { verb: 'succeeded', color: 0x17c964 },
 	failure: { verb: 'failed', color: 0xf31260 },
 	cancelled: { verb: 'cancelled', color: 0x808080 },

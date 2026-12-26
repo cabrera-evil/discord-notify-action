@@ -45,6 +45,11 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Generated docs are up to date
+        run: |
+          pnpm docs:generate
+          git diff --exit-code -- README.md docs
+
   analyze_code:
     name: Analyze
     uses: cabrera-evil/workflows/.github/workflows/code-analysis.yaml@master

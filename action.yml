@@ -6,43 +6,43 @@ branding:
   color: 'black'
 inputs:
   author:
-    description: 'Commit author'
+    description: 'GitHub login, shown with its avatar'
     required: false
     default: ''
   avatar_url:
-    description: 'Custom avatar image URL'
+    description: 'Avatar the message is posted with'
     required: false
     default: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png'
   color:
-    description: 'Color for the edge of the card in hex (default: follows status)'
+    description: 'Bar color as a six-digit hex value; follows `status` when empty'
     required: false
     default: ''
   commit_message:
-    description: 'Commit message'
+    description: 'Commit message; only the first line is shown'
     required: false
     default: ''
   commit_sha:
-    description: 'Commit SHA'
+    description: 'Commit SHA; needs `repo_url`'
     required: false
     default: ''
   custom_image_url:
-    description: 'Include custom image on card, include_image must be true'
+    description: 'Image to attach when `include_image` is true; pull requests default to their preview'
     required: false
     default: ''
   description:
-    description: 'Message description'
+    description: 'Text of the message'
     required: true
     default: ''
   environment:
-    description: 'Environment of the action'
+    description: 'Environment name, shown in the title and as a field'
     required: false
     default: ''
   include_image:
-    description: 'If action is used in a pull request, attach the preview image for it to the card. Required for custom_image_url'
+    description: 'Set to `true` to attach an image'
     required: false
     default: 'false'
   repo_name:
-    description: 'Repository name'
+    description: 'Repository name; needs `repo_url`'
     required: false
     default: ''
   repo_url:
@@ -50,19 +50,19 @@ inputs:
     required: false
     default: ''
   status:
-    description: 'Status of the action'
+    description: '`success`, `failure` or `cancelled`; pass the job status'
     required: false
     default: ''
   title:
-    description: 'Message title'
+    description: 'Title; built from `status` and `environment` when empty'
     required: false
     default: ''
   username:
-    description: 'Custom username'
+    description: 'Name the message is posted as'
     required: false
     default: 'GitHub'
   url:
-    description: 'Deployment URL'
+    description: 'Deployment URL, shown as a link'
     required: false
     default: ''
   webhook_url:

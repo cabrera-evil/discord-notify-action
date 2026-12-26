@@ -39,7 +39,7 @@
 		}
 	],
 	"scripts": {
-		"preview": "pnpm build && node scripts/preview.mjs",
+		"docs:generate": "pnpm build && node scripts/preview.mjs && node scripts/readme.mjs",
 		"prebuild": "rimraf dist",
 		"build": "tsc --project tsconfig.build.json && tsc-alias --project tsconfig.build.json",
 		"dev": "pnpm build && pnpm start",
