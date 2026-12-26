@@ -92,6 +92,8 @@ pnpm lint:check && pnpm check-types && pnpm build
 cp .env.example .env && docker compose up --build # sends a real message
 ```
 
+After changing the message layout, run `pnpm preview` to redraw `docs/preview.svg`.
+
 ## Support
 
 Report problems in [GitHub Issues](https://github.com/cabrera-evil/discord-notify-action/issues).

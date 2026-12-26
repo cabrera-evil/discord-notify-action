@@ -1,55 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="512" viewBox="0 0 640 512" role="img" aria-labelledby="t" font-family="'gg sans', 'Helvetica Neue', Helvetica, Arial, sans-serif">
-  <title id="t">Illustration of two Discord notifications: a successful deployment with a green bar and a failed one with a red bar</title>
-  <style>.b { font-weight: 600 } .w { fill: #f2f3f5 }</style>
-  <rect width="640" height="512" rx="8" fill="#313338"/>
-  <g transform="translate(0 8)">
-  <g transform="translate(0 0)">
-    <rect x="72" y="28" width="536" height="206" rx="6" fill="#2b2d31"/>
-    <path d="M78 28h-0a6 6 0 0 0-6 6v194a6 6 0 0 0 6 6z" fill="#17c964"/>
-    <circle cx="34" cy="24" r="20" fill="#5865f2"/>
-    <text x="34" y="29" class="b w" font-size="13" text-anchor="middle">GH</text>
-    <text x="72" y="17" class="b w" font-size="15">GitHub</text>
-    <rect x="128" y="5" width="34" height="15" rx="3" fill="#5865f2"/>
-    <text x="145" y="16" class="b w" font-size="10" text-anchor="middle">APP</text>
-    <circle cx="100" cy="52" r="11" fill="#6e7681"/>
-    <text x="118" y="57" class="b w" font-size="13">octocat</text>
-    <text x="90" y="86" class="b" fill="#00a8fc" font-size="16">Deployment succeeded · production</text>
-    <text x="90" y="110" fill="#dbdee1" font-size="14">Version 2.4.0 is live.</text>
-    <g class="b w" font-size="13">
-      <text x="90" y="140">Repository</text><text x="258" y="140">Environment</text><text x="390" y="140">Commit</text>
-    </g>
-    <g font-size="13" fill="#00a8fc">
-      <text x="90" y="160">octo-org/api</text><text x="258" y="160" fill="#dbdee1">production</text>
-      <text x="390" y="160" font-family="Consolas, Menlo, monospace" font-size="12">9f8c2b1</text>
-      <text x="448" y="160" fill="#dbdee1">fix: retry uploads</text>
-    </g>
-    <text x="90" y="188" class="b w" font-size="13">Links</text>
-    <text x="90" y="208" font-size="13" fill="#00a8fc">View run <tspan fill="#dbdee1">·</tspan> View deployment</text>
-    <text x="90" y="226" font-size="11" fill="#949ba4">GitHub Actions · Today at 14:32</text>
-  </g>
-  <g transform="translate(0 252)">
-    <rect x="72" y="28" width="536" height="206" rx="6" fill="#2b2d31"/>
-    <path d="M78 28h-0a6 6 0 0 0-6 6v194a6 6 0 0 0 6 6z" fill="#f31260"/>
-    <circle cx="34" cy="24" r="20" fill="#5865f2"/>
-    <text x="34" y="29" class="b w" font-size="13" text-anchor="middle">GH</text>
-    <text x="72" y="17" class="b w" font-size="15">GitHub</text>
-    <rect x="128" y="5" width="34" height="15" rx="3" fill="#5865f2"/>
-    <text x="145" y="16" class="b w" font-size="10" text-anchor="middle">APP</text>
-    <circle cx="100" cy="52" r="11" fill="#6e7681"/>
-    <text x="118" y="57" class="b w" font-size="13">octocat</text>
-    <text x="90" y="86" class="b" fill="#00a8fc" font-size="16">Deployment failed · staging</text>
-    <text x="90" y="110" fill="#dbdee1" font-size="14">The rollout did not finish.</text>
-    <g class="b w" font-size="13">
-      <text x="90" y="140">Repository</text><text x="258" y="140">Environment</text><text x="390" y="140">Commit</text>
-    </g>
-    <g font-size="13" fill="#00a8fc">
-      <text x="90" y="160">octo-org/api</text><text x="258" y="160" fill="#dbdee1">staging</text>
-      <text x="390" y="160" font-family="Consolas, Menlo, monospace" font-size="12">9f8c2b1</text>
-      <text x="448" y="160" fill="#dbdee1">feat: new search</text>
-    </g>
-    <text x="90" y="188" class="b w" font-size="13">Links</text>
-    <text x="90" y="208" font-size="13" fill="#00a8fc">View run <tspan fill="#dbdee1">·</tspan> View deployment</text>
-    <text x="90" y="226" font-size="11" fill="#949ba4">GitHub Actions · Today at 14:32</text>
-  </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="520" viewBox="0 0 640 520" role="img" aria-label="Illustration of a successful and a failed deployment notification in Discord">
+<style>
+text { font-family: 'gg sans', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; fill: #dbdee1 }
+.name, .title, .badge { font-weight: 600; fill: #f2f3f5 }
+.title { font-size: 16px; fill: #00a8fc }
+.body { font-size: 14px }
+.badge { font-size: 10px }
+.footer { font-size: 11px; fill: #949ba4 }
+.link { fill: #00a8fc }
+.mono { font-family: Consolas, Menlo, monospace; font-size: 12px }
+</style>
+<rect width="640" height="520" rx="8" fill="#313338"/>
+<g transform="translate(0 8)">
+<rect x="72" y="28" width="536" height="210" rx="6" fill="#2b2d31"/>
+<rect x="72" y="28" width="4" height="210" rx="2" fill="#17c964"/>
+<circle cx="34" cy="24" r="20" fill="#5865f2"/>
+<text x="34" y="29" class="name" text-anchor="middle">GH</text>
+<text x="72" y="17" class="name">GitHub</text>
+<rect x="128" y="5" width="34" height="15" rx="3" fill="#5865f2"/>
+<text x="145" y="16" class="badge" text-anchor="middle">APP</text>
+<circle cx="100" cy="52" r="11" fill="#6e7681"/>
+<text x="118" y="57" class="name">octocat</text>
+<text x="90" y="86" class="title">Deployment succeeded · production</text>
+<text x="90" y="110" class="body">Version 2.4.0 is live.</text>
+<text x="90" y="140" class="name">Repository</text>
+<text x="90" y="160" class="value"><tspan class="link">octo-org/api</tspan></text>
+<text x="250" y="140" class="name">Environment</text>
+<text x="250" y="160" class="value">production</text>
+<text x="390" y="140" class="name">Commit</text>
+<text x="390" y="160" class="value"><tspan class="link mono">9f8c2b1</tspan> fix: retry uploads</text>
+<text x="90" y="188" class="name">Links</text>
+<text x="90" y="208" class="value"><tspan class="link">View run</tspan> · <tspan class="link">View deployment</tspan></text>
+<text x="90" y="226" class="footer">GitHub Actions · Today at 14:32</text>
+</g>
+<g transform="translate(0 264)">
+<rect x="72" y="28" width="536" height="210" rx="6" fill="#2b2d31"/>
+<rect x="72" y="28" width="4" height="210" rx="2" fill="#f31260"/>
+<circle cx="34" cy="24" r="20" fill="#5865f2"/>
+<text x="34" y="29" class="name" text-anchor="middle">GH</text>
+<text x="72" y="17" class="name">GitHub</text>
+<rect x="128" y="5" width="34" height="15" rx="3" fill="#5865f2"/>
+<text x="145" y="16" class="badge" text-anchor="middle">APP</text>
+<circle cx="100" cy="52" r="11" fill="#6e7681"/>
+<text x="118" y="57" class="name">octocat</text>
+<text x="90" y="86" class="title">Deployment failed · staging</text>
+<text x="90" y="110" class="body">The rollout did not finish.</text>
+<text x="90" y="140" class="name">Repository</text>
+<text x="90" y="160" class="value"><tspan class="link">octo-org/api</tspan></text>
+<text x="250" y="140" class="name">Environment</text>
+<text x="250" y="160" class="value">staging</text>
+<text x="390" y="140" class="name">Commit</text>
+<text x="390" y="160" class="value"><tspan class="link mono">9f8c2b1</tspan> feat: new search</text>
+<text x="90" y="188" class="name">Links</text>
+<text x="90" y="208" class="value"><tspan class="link">View run</tspan> · <tspan class="link">View deployment</tspan></text>
+<text x="90" y="226" class="footer">GitHub Actions · Today at 14:32</text>
+</g>
 </svg>
