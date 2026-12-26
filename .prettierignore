@@ -26,3 +26,4 @@ pnpm-lock.yaml
 # Ignore Documentation files
 README.md
 CHANGELOG.md
+.atl/

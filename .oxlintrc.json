@@ -1,0 +1,12 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "import", "unicorn", "oxc"],
+	"env": { "node": true },
+	"rules": {
+		"no-console": "warn",
+		"no-unused-vars": "warn",
+		"no-use-before-define": "warn",
+		"typescript/no-explicit-any": "warn"
+	},
+	"ignorePatterns": ["dist/**", "coverage/**"]
+}
