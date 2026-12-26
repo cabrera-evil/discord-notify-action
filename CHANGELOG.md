@@ -1,3 +1,13 @@
+## [1.1.0-beta.1](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.3-beta.1...v1.1.0-beta.1) (2026-12-26)
+
+### Features
+
+* **message:** redesign the notification card ([94781df](https://github.com/cabrera-evil/discord-notify-action/commit/94781dfc747c8e05f0741b1f5ffcb257667c9171))
+
+### Bug Fixes
+
+* **action:** run the released code and fix embed input handling ([204f7ee](https://github.com/cabrera-evil/discord-notify-action/commit/204f7eebbc92c29cd7a82fa415b86f0084f32a21))
+
 ## [1.0.3-beta.1](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.2...v1.0.3-beta.1) (2026-12-26)
 
 ### Bug Fixes
