@@ -1,31 +1,22 @@
 import { TDiscordMessage } from '@/types/discord';
-import * as core from '@actions/core';
 import axios, { AxiosInstance } from 'axios';
 
-export class DiscordService {
-	private static instance: DiscordService;
-	private axiosInstance: AxiosInstance;
+export interface Notifier {
+	notify(message: TDiscordMessage): Promise<void>;
+}
 
-	constructor() {
-		this.axiosInstance = axios.create({
-			baseURL: core.getInput('webhook_url', { required: true }),
+export class DiscordService implements Notifier {
+	private readonly http: AxiosInstance;
+
+	constructor(webhookUrl: string, eventName = 'default_event') {
+		this.http = axios.create({
+			baseURL: webhookUrl,
 			timeout: 10_000,
-			headers: {
-				'X-GitHub-Event': core.getInput('event_name') || 'default_event',
-			},
+			headers: { 'X-GitHub-Event': eventName },
 		});
-		DiscordService.instance = this;
 	}
 
-	public static getInstance(): DiscordService {
-		return DiscordService.instance ?? new DiscordService();
-	}
-
-	async notify(payload: TDiscordMessage) {
-		await this.axiosInstance.post('', payload, {
-			params: {
-				wait: true,
-			},
-		});
+	async notify(message: TDiscordMessage) {
+		await this.http.post('', message, { params: { wait: true } });
 	}
 }
