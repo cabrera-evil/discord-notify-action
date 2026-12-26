@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.2...v1.0.3) (2026-12-26)
+
+### Bug Fixes
+
+* **deps:** upgrade vulnerable dependencies and move to ESM ([b32719a](https://github.com/cabrera-evil/discord-notify-action/commit/b32719af1a58418d5cc126918833a9f8e3b60dce))
+
 ## [1.0.3-beta.1](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.2...v1.0.3-beta.1) (2026-12-26)
 
 ### Bug Fixes
