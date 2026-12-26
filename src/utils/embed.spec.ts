@@ -1,9 +1,13 @@
 import { createEmbed } from '@/utils/embed';
 import * as core from '@actions/core';
+import { describe, expect, it, vi } from 'vitest';
+
+// ESM namespaces cannot be spied on, so automock the module
+vi.mock('@actions/core');
 
 describe('createEmbed', () => {
 	it('should create embed with all fields populated when inputs are provided', () => {
-		jest.spyOn(core, 'getInput').mockImplementation((name: string) => {
+		vi.mocked(core.getInput).mockImplementation((name: string) => {
 			const inputs: { [key: string]: string } = {
 				title: 'Test Deploy',
 				description: 'Test description',
@@ -20,7 +24,7 @@ describe('createEmbed', () => {
 			return inputs[name as keyof typeof inputs] || '';
 		});
 
-		jest.spyOn(core, 'getBooleanInput').mockReturnValue(false);
+		vi.mocked(core.getBooleanInput).mockReturnValue(false);
 		const result = createEmbed();
 		expect(result.title).toBe('Test Deploy');
 		expect(result.description).toBe('Test description');
@@ -33,8 +37,8 @@ describe('createEmbed', () => {
 	});
 
 	it('should use default values when inputs are missing', () => {
-		jest.spyOn(core, 'getInput').mockReturnValue('');
-		jest.spyOn(core, 'getBooleanInput').mockReturnValue(false);
+		vi.mocked(core.getInput).mockReturnValue('');
+		vi.mocked(core.getBooleanInput).mockReturnValue(false);
 		const result = createEmbed();
 		expect(result.title).toBe('');
 		expect(result.description).toBe('');

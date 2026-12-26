@@ -1,13 +1,17 @@
 import * as core from '@actions/core';
+import { describe, it, vi } from 'vitest';
+
+// ESM namespaces cannot be spied on, so automock the module
+vi.mock('@actions/core');
 
 describe('getGitHubPullRequestImageUrl', () => {
 	it('should return the correct URL when the event is a pull request', () => {
-		jest.spyOn(core, 'getInput').mockReturnValue('pull_request');
-		jest.spyOn(core, 'getBooleanInput').mockReturnValue(false);
+		vi.mocked(core.getInput).mockReturnValue('pull_request');
+		vi.mocked(core.getBooleanInput).mockReturnValue(false);
 	});
 
 	it('should return undefined when the event is not a pull request', () => {
-		jest.spyOn(core, 'getInput').mockReturnValue('push');
-		jest.spyOn(core, 'getBooleanInput').mockReturnValue(false);
+		vi.mocked(core.getInput).mockReturnValue('push');
+		vi.mocked(core.getBooleanInput).mockReturnValue(false);
 	});
 });

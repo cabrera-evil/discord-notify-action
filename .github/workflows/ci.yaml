@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces its running checks. The "ci-" prefix
+# keeps this group apart from the caller's when another workflow calls this one.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The install skips lifecycle scripts; stop `pnpm <script>` from reinstalling
+      pnpm_config_verify_deps_before_run: 'false'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node
+        uses: cabrera-evil/workflows/.github/actions/node-setup@master
+        with:
+          cache: 'true'
+
+      - name: Lint
+        run: pnpm lint:check
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm check-types
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  analyze_code:
+    name: Analyze
+    uses: cabrera-evil/workflows/.github/workflows/code-analysis.yaml@master
+    secrets: inherit
+
+  analyze_deps:
+    name: Analyze
+    uses: cabrera-evil/workflows/.github/workflows/deps-analysis.yaml@master
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    with:
+      report: true
+    secrets: inherit
+
+  # Pull requests only: on master and develop the release workflow builds and pushes
+  image:
+    name: Image
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: cabrera-evil/workflows/.github/workflows/publish-docker.yaml@master
+    with:
+      push: false
+      platforms: linux/amd64
+    secrets: inherit

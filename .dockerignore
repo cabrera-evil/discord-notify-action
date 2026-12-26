@@ -18,6 +18,17 @@ lerna-debug.log*
 # Tests
 /coverage
 /.nyc_output
+**/*.spec.ts
+vitest.config.ts
+
+# Local package store and tooling notes
+.pnpm-store
+.atl
+odd
+
+# Docker itself
+Dockerfile
+docker-compose.yml
 
 # IDEs and editors
 /.idea
@@ -53,7 +64,7 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Linters
-eslint.config.*
+.oxlintrc.json
 .prettierignore
 .prettierrc
 

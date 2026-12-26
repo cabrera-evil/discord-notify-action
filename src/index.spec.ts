@@ -2,20 +2,21 @@ import { main } from '@/index';
 import { DiscordService } from '@/services/discord';
 import { createEmbed } from '@/utils/embed';
 import * as core from '@actions/core';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-jest.mock('@/services/discord');
-jest.mock('@/utils/embed');
-jest.mock('@actions/core');
+vi.mock('@/services/discord');
+vi.mock('@/utils/embed');
+vi.mock('@actions/core');
 
-const mockNotify = jest.fn();
-DiscordService.getInstance = jest.fn().mockReturnValue({
+const mockNotify = vi.fn();
+DiscordService.getInstance = vi.fn().mockReturnValue({
 	notify: mockNotify,
 });
 
 describe('main', () => {
 	beforeEach(() => {
-		jest.clearAllMocks();
-		(core.getInput as jest.Mock).mockImplementation(
+		vi.clearAllMocks();
+		(core.getInput as Mock).mockImplementation(
 			(input: keyof { username: string; avatar_url: string }) => {
 				const inputs: { username: string; avatar_url: string } = {
 					username: 'test-username',
@@ -24,7 +25,7 @@ describe('main', () => {
 				return inputs[input];
 			}
 		);
-		(createEmbed as jest.Mock).mockReturnValue({ title: 'Test Embed' });
+		(createEmbed as Mock).mockReturnValue({ title: 'Test Embed' });
 	});
 
 	it('should send a notification with the correct payload', async () => {
@@ -41,7 +42,7 @@ describe('main', () => {
 	});
 
 	it('should omit nil values from the payload', async () => {
-		(core.getInput as jest.Mock).mockImplementation(
+		(core.getInput as Mock).mockImplementation(
 			(input: keyof { username: string | null; avatar_url: string }) => {
 				const inputs: { username: string | null; avatar_url: string } = {
 					username: null,
