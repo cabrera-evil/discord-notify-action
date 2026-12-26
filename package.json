@@ -1,6 +1,6 @@
 {
 	"name": "discord-notify-action",
-	"version": "1.0.2",
+	"version": "1.0.3-beta.1",
 	"private": false,
 	"type": "module",
 	"description": "GitHub Action that send a message to a Discord channel.",
