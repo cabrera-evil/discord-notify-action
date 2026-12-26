@@ -1,164 +1,100 @@
-<!--
+# Discord Notify Action
 
-********************************************************************************
+Send a deployment or workflow notification to a Discord channel through a webhook. It runs as a Docker action or as a standalone container.
 
-WARNING:
+![Illustration of a successful and a failed deployment notification in Discord](docs/preview.svg)
 
-    DO NOT EDIT "README.md"
+<sub>Illustration of the message layout, not a screenshot.</sub>
 
-    IT IS AUTO-GENERATED
+- The title and bar color follow the job status
+- Links to the workflow run and to your deployment
+- Author avatar, short commit SHA and commit subject
+- Long values are cut to Discord's limits
 
-********************************************************************************
+## Quick start
 
--->
+1. In Discord, open **Channel settings → Integrations → Webhooks** and copy the webhook URL.
+2. Save it as a repository secret named `DISCORD_WEBHOOK`.
+3. Add this as the last step of your job:
 
-# Quick reference
+```yaml
+- name: Notify Discord
+  if: always() # report failed runs too
+  uses: cabrera-evil/discord-notify-action@v1.1.0
+  with:
+    webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
+    description: 'Version ${{ github.ref_name }} finished deploying.'
+    status: ${{ job.status }}
+    environment: production
+    url: https://example.com
+    author: ${{ github.actor }}
+    repo_name: ${{ github.repository }}
+    repo_url: ${{ github.event.repository.html_url }}
+    commit_sha: ${{ github.sha }}
+    commit_message: ${{ github.event.head_commit.message }}
+```
 
-- **Maintained by**:  
-  [Douglas Cabrera](https://github.com/cabrera-evil)
+The action is built from its `Dockerfile` when your workflow runs, so it needs a runner with Docker (Linux).
 
-- **Where to get help**:  
-  [GitHub Issues](https://github.com/cabrera-evil/discord-notify-action/issues)
+## Inputs
 
-# Supported tags and respective `Dockerfile` links
+| Input              | Description                                                    | Default                  |
+| ------------------ | -------------------------------------------------------------- | ------------------------ |
+| `webhook_url`      | Discord webhook URL (**required**)                             |                          |
+| `description`      | Text of the message (**required** by the action)               |                          |
+| `status`           | `success`, `failure` or `cancelled`; pass `${{ job.status }}`  |                          |
+| `environment`      | Environment name, shown in the title and as a field            |                          |
+| `title`            | Title of the message                                           | from status and environment |
+| `color`            | Bar color as a six-digit hex value                             | from status              |
+| `url`              | Deployment URL, shown as a link                                |                          |
+| `author`           | GitHub login, shown with its avatar                            |                          |
+| `repo_name`        | Repository name (needs `repo_url`)                             |                          |
+| `repo_url`         | Repository URL                                                 |                          |
+| `commit_sha`       | Commit SHA (needs `repo_url`)                                  |                          |
+| `commit_message`   | Commit message; only the first line is shown                   |                          |
+| `include_image`    | `true` to attach an image                                      | `false`                  |
+| `custom_image_url` | Image to attach; on pull requests the default is their preview |                          |
+| `username`         | Name the message is posted as                                  | `GitHub`                 |
+| `avatar_url`       | Avatar the message is posted with                              | GitHub mark              |
 
-- [`latest`](https://github.com/cabrera-evil/discord-notify-action/blob/master/Dockerfile)
+| `status`    | Title                  | Bar color |
+| ----------- | ---------------------- | --------- |
+| `success`   | `Deployment succeeded` | Green     |
+| `failure`   | `Deployment failed`    | Red       |
+| `cancelled` | `Deployment cancelled` | Grey      |
 
-# What is Discord Notify Action?
+## Run with Docker
 
-**Discord Notify Action** is a GitHub Action that allows you to send notifications to a Discord channel using a webhook. It is designed to be simple and easy to use, providing a way to notify your team about important events in your GitHub repository, such as new commits, pull requests, or issues.
-
-> The project uses `node.js` to send the notification to Discord, and it is designed to be run as a Docker container. This allows for easy integration into your CI/CD pipeline or local development environment.
-
-# How to use this action
-
-## docker exec usage (standalone)
+Each input is an `INPUT_<NAME>` variable. A bare `-e NAME` passes your exported value through unchanged.
 
 ```bash
-# Passes each exported variable through as is, spaces and newlines included
+export INPUT_WEBHOOK_URL='https://discord.com/api/webhooks/...'
+export INPUT_DESCRIPTION='Backup finished.'
+export INPUT_STATUS='success'
+
 docker run --rm \
   -e INPUT_WEBHOOK_URL \
-  -e INPUT_TITLE \
   -e INPUT_DESCRIPTION \
-  -e INPUT_AVATAR_URL \
-  -e INPUT_USERNAME \
-  -e INPUT_URL \
-  -e INPUT_COLOR \
   -e INPUT_STATUS \
-  -e INPUT_ENVIRONMENT \
-  -e INPUT_INCLUDE_IMAGE \
-  -e INPUT_CUSTOM_IMAGE_URL \
-  -e INPUT_REPO_NAME \
-  -e INPUT_REPO_URL \
-  -e INPUT_COMMIT_MESSAGE \
-  -e INPUT_COMMIT_SHA \
-  -e INPUT_AUTHOR \
   cabreraevil/discord-notify-action
 ```
 
-## docker-compose usage
+Images are published to [Docker Hub](https://hub.docker.com/r/cabreraevil/discord-notify-action) for `linux/amd64` and `linux/arm64`. A Compose example is in [`docker-compose.yml`](docker-compose.yml).
 
-```yaml
-services:
-  action:
-    image: cabreraevil/discord-notify-action
-    container_name: discord-notify-action
-    restart: no
-    environment:
-      INPUT_WEBHOOK_URL: '${INPUT_WEBHOOK_URL}' # Required
-      INPUT_TITLE: ${INPUT_TITLE} # Optional
-      INPUT_DESCRIPTION: ${INPUT_DESCRIPTION} # Required
-      INPUT_AVATAR_URL: ${INPUT_AVATAR_URL} # Optional
-      INPUT_USERNAME: ${INPUT_USERNAME} # Optional
-      INPUT_URL: ${INPUT_URL} # Optional
-      INPUT_COLOR: ${INPUT_COLOR} # Optional
-      INPUT_STATUS: ${INPUT_STATUS} # Optional
-      INPUT_ENVIRONMENT: ${INPUT_ENVIRONMENT} # Optional
-      INPUT_INCLUDE_IMAGE: ${INPUT_INCLUDE_IMAGE} # Optional
-      INPUT_CUSTOM_IMAGE_URL: ${INPUT_CUSTOM_IMAGE_URL} # Optional
-      INPUT_REPO_NAME: ${INPUT_REPO_NAME} # Optional
-      INPUT_REPO_URL: ${INPUT_REPO_URL} # Optional
-      INPUT_COMMIT_MESSAGE: ${INPUT_COMMIT_MESSAGE} # Optional
-      INPUT_COMMIT_SHA: ${INPUT_COMMIT_SHA} # Optional
-      INPUT_AUTHOR: ${INPUT_AUTHOR} # Optional
-    command:
-      - $INPUT_WEBHOOK_URL
-      - $INPUT_TITLE
-      - $INPUT_DESCRIPTION
-      - $INPUT_AVATAR_URL
-      - $INPUT_USERNAME
-      - $INPUT_URL
-      - $INPUT_COLOR
-      - $INPUT_STATUS
-      - $INPUT_ENVIRONMENT
-      - $INPUT_INCLUDE_IMAGE
-      - $INPUT_CUSTOM_IMAGE_URL
-      - $INPUT_REPO_NAME
-      - $INPUT_REPO_URL
-      - $INPUT_COMMIT_SHA
-      - $INPUT_AUTHOR
+## Development
+
+Requires Node 26 and pnpm.
+
+```bash
+pnpm install
+pnpm test
+pnpm lint:check && pnpm check-types && pnpm build
+cp .env.example .env && docker compose up --build # sends a real message
 ```
 
-## GitHub Action usage
+## Support
 
-```yaml
-notify:
-  name: Discord Notification
-  runs-on: ubuntu-latest
-  steps:
-    - name: Discord notification
-      uses: cabrera-evil/discord-notify-action@v1.0.4
-      with:
-        webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
-        title: 'GitHub Action'
-        description: 'A new commit has been pushed.'
-        avatar_url: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png'
-        username: 'GitHub'
-        status: 'success'
-        environment: 'production'
-        include_image: 'true'
-        custom_image_url: ''
-        repo_name: ${{ github.repository }}
-        repo_url: ${{ github.event.repository.html_url }}
-        commit_message: ${{ github.event.head_commit.message }}
-        commit_sha: ${{ github.sha }}
-        author: ${{ github.actor }}
-```
-
-## Arguments
-
-| Variable           | Description                                           | Default                                                                     |
-| ------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------- |
-| `webhook_url`      | Discord Webhook URL                                   | `''` (required)                                                             |
-| `title`            | Title of the notification                             | built from `status` and `environment`                                       |
-| `description`      | Description of the notification                       | `''` (required)                                                             |
-| `avatar_url`       | URL of the avatar image to use in the notification    | `https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png` |
-| `username`         | Username to use in the notification                   | `GitHub`                                                                    |
-| `color`            | Color of the card edge in hex                         | follows `status`                                                            |
-| `status`           | Status of the notification                            | `''`                                                                        |
-| `environment`      | Environment of the notification                       | `''`                                                                        |
-| `url`              | Deployment URL, shown as a link                       | `''`                                                                        |
-| `include_image`    | Boolean value to include an image in the notification | `false`                                                                     |
-| `custom_image_url` | URL of a custom image to include in the notification  | `''`                                                                        |
-| `repo_name`        | Name of the repository                                | `''`                                                                        |
-| `repo_url`         | URL of the repository                                 | `''`                                                                        |
-| `commit_message`   | Message of the commit                                 | `''`                                                                        |
-| `commit_sha`       | SHA of the commit                                     | `''`                                                                        |
-| `author`           | Author of the commit                                  | `''`                                                                        |
-
-# Quick reference (cont.)
-
-- **Where to file issues**:
-  [https://github.com/cabrera-evil/discord-notify-action/issues](https://github.com/cabrera-evil/discord-notify-action/issues)
-
-- **Supported architectures**:
-  `linux/amd64`, `linux/arm64`
-
-- **Published image details**:
-  [Docker Hub: cabreraevil/discord-notify-action](https://hub.docker.com/r/cabreraevil/discord-notify-action)
-
-- **Source of this description**:
-  [docs repo’s `discord-notify-action/` directory](https://github.com/cabrera-evil/discord-notify-action)
+Report problems in [GitHub Issues](https://github.com/cabrera-evil/discord-notify-action/issues).
 
 ## License
 
