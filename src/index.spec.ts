@@ -1,8 +1,10 @@
-import { main } from '@/main';
+import { main } from '@/index';
 import * as core from '@actions/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@actions/core');
+// Importing the entry point runs it once, so keep it off the network
+vi.mock('@/services/discord');
 
 const notify = vi.fn();
 const run = () => main(() => ({ notify }));
