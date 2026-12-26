@@ -1,4 +1,4 @@
-## [1.1.0-beta.1](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.3-beta.1...v1.1.0-beta.1) (2026-12-26)
+## [1.1.0](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.3...v1.1.0) (2026-12-26)
 
 ### Features
 
@@ -7,6 +7,12 @@
 ### Bug Fixes
 
 * **action:** run the released code and fix embed input handling ([204f7ee](https://github.com/cabrera-evil/discord-notify-action/commit/204f7eebbc92c29cd7a82fa415b86f0084f32a21))
+
+## [1.0.3](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.2...v1.0.3) (2026-12-26)
+
+### Bug Fixes
+
+* **deps:** upgrade vulnerable dependencies and move to ESM ([b32719a](https://github.com/cabrera-evil/discord-notify-action/commit/b32719af1a58418d5cc126918833a9f8e3b60dce))
 
 ## [1.0.3-beta.1](https://github.com/cabrera-evil/discord-notify-action/compare/v1.0.2...v1.0.3-beta.1) (2026-12-26)
 
